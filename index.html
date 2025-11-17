@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Thông Hiểu: Chuyển Hóa Acid Amin (50 Câu)</title>
+    <style>
+        /* CSS cho giao diện */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            padding: 20px;
+            color: #333;
+        }
+        .quiz-container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        h1 {
+            text-align: center;
+            color: #8b0000;
+            border-bottom: 3px double #e0e0e0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        #question-counter {
+            text-align: center;
+            font-size: 1.5em;
+            color: #483d8b;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 2px dashed #483d8b;
+            border-radius: 8px;
+            background-color: #f5f5f5;
+        }
+        .question-block {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #c0c0c0;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+        .question-text {
+            font-size: 1.15em;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #000080;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border: 1px solid #dcdcdc;
+            border-radius: 8px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            font-size: 1em;
+        }
+        .option-label:hover {
+            background-color: #f0f8ff;
+            border-color: #000080;
+        }
+        .option-label input[type="radio"] {
+            margin-right: 15px;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+        /* Hiển thị khi người dùng chọn */
+        .option-label.selected {
+            border-color: #007bff;
+            background-color: #e0f0ff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+            font-weight: bold;
+        }
+
+        /* --- PHẦN ĐÁNH DẤU SAU KHI NỘP BÀI --- */
+
+        /* Đáp án đúng (màu xanh lá cây) */
+        .option-label.correct {
+            background-color: #d4edda !important;
+            border-color: #155724 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        /* Đáp án người dùng chọn bị SAI (màu đỏ) */
+        .option-label.incorrect-user-choice {
+            background-color: #f8d7da !important;
+            border-color: #721c24 !important;
+            color: #721c24;
+            font-weight: bold;
+            /* Tạo đường gạch chéo cho đáp án sai */
+            background-image: linear-gradient(
+                -45deg,
+                #f8d7da 12.5%,
+                #f5c6cb 12.5%,
+                #f5c6cb 25%,
+                #f8d7da 25%,
+                #f8d7da 37.5%,
+                #f5c6cb 37.5%,
+                #f5c6cb 50%,
+                #f8d7da 50%,
+                #f8d7da 62.5%,
+                #f5c6cb 62.5%,
+                #f5c6cb 75%,
+                #f8d7da 75%,
+                #f8d7da 87.5%,
+                #f5c6cb 87.5%,
+                #f5c6cb 100%
+            );
+            background-size: 20px 20px;
+        }
+
+        /* --- HẾT PHẦN ĐÁNH DẤU --- */
+
+
+        .rationale {
+            margin-top: 15px;
+            padding: 15px;
+            border-left: 5px solid #8b0000;
+            background-color: #fff0f5;
+            border-radius: 6px;
+            font-style: italic;
+            display: none;
+            color: #483d8b;
+        }
+        #submit-area {
+            text-align: center;
+            padding-top: 25px;
+            border-top: 2px dashed #8b0000;
+        }
+        #submit-btn {
+            padding: 15px 35px;
+            background-color: #8b0000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.3em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        #submit-btn:hover {
+            background-color: #a52a2a;
+        }
+        #results-screen {
+            text-align: center;
+            padding: 50px 20px;
+            margin-top: 30px;
+            border-top: 3px solid #8b0000;
+            display: none;
+        }
+        #results-screen h2 {
+            color: #8b0000;
+            margin-bottom: 30px;
+        }
+        #final-score {
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 1.5em;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .score-box {
+            padding: 20px 30px;
+            border: 3px solid #007bff;
+            border-radius: 12px;
+            background-color: #f0f8ff;
+        }
+        .score-box-green {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .score-value {
+            font-size: 2.8em;
+            font-weight: bold;
+            display: block;
+            color: #0056b3;
+        }
+        .score-value.green {
+            color: #28a745;
+        }
+        .nav-button {
+            padding: 10px 25px;
+            background-color: #483d8b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        .nav-button:hover {
+            background-color: #6a5acd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🔬 Bài Tập Thông Hiểu: Chuyển Hóa Acid Amin (50 Câu)</h1>
+    
+    <div id="question-counter"></div>
+
+    <p style="text-align: center; font-style: italic; color: #6c757d;">(Đảm bảo click vào nút radio để chọn đáp án)</p>
+    
+    <div id="quiz-form">
+        </div>
+    
+    <div id="submit-area">
+        <button id="submit-btn" onclick="submitQuiz()">Nộp Bài & Xem Kết Quả</button>
+    </div>
+    
+    <div id="results-screen">
+        <h2>🎉 KẾT QUẢ ĐÁNH GIÁ THÔNG HIỂU 🎉</h2>
+        <div id="final-score"></div>
+        <button id="restart-btn" class="nav-button" onclick="location.reload()">Làm Lại</button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 50 câu hỏi NHẬN BIẾT VỀ CHUYỂN HÓA ACID AMIN (ĐÃ XÓA DẤU "**")
+    const quizData = {
+        "questions": [
+            {
+                "questionNumber": 1,
+                "question": "Protein ngoại sinh muốn được hấp thu vào cơ thể phải được thủy phân thành đơn vị nào?",
+                "answerOptions": [
+                    {"text": "Dipeptid và Tripeptid", "isCorrect": false, "rationale": "Đây là dạng trung gian, đơn vị cuối cùng được hấp thu chính là Acid amin tự do."},
+                    {"text": "Polypeptid", "isCorrect": false, "rationale": "Polypeptid là chuỗi dài, không hấp thu được."},
+                    {"text": "Acid amin tự do", "isCorrect": true, "rationale": "Protein ngoại sinh phải được thủy phân hoàn toàn thành các acid amin tự do để được hấp thu (tham khảo tài liệu Tiêu hóa và hấp thu protid, trang 1)."},
+                    {"text": "Hỗn hợp Glycin và Alanin", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 2,
+                "question": "Loại enzyme tiêu hóa nào xúc tác thủy phân các liên kết peptid **bên trong** chuỗi polypeptid?",
+                "answerOptions": [
+                    {"text": "Carboxypeptidase", "isCorrect": false, "rationale": "Carboxypeptidase là exopeptidase (đầu C-tận)."},
+                    {"text": "Endopeptidase (Protease)", "isCorrect": true, "rationale": "Endopeptidase như Pepsin, Trypsin, Chymotrypsin cắt đứt các liên kết peptid nằm bên trong chuỗi, tạo thành các chuỗi peptid ngắn hơn (tham khảo tài liệu trang 2)."},
+                    {"text": "Aminopeptidase", "isCorrect": false, "rationale": "Aminopeptidase là exopeptidase (đầu N-tận)."},
+                    {"text": "Glycosidase", "isCorrect": false, "rationale": "Glycosidase thủy phân liên kết Glycosid (đường)."}
+                ]
+            },
+            {
+                "questionNumber": 3,
+                "question": "Kể tên một endopeptidase được tiết ra từ các tế bào chính của niêm mạc dạ dày.",
+                "answerOptions": [
+                    {"text": "Trypsin", "isCorrect": false, "rationale": "Trypsin được tiết ra từ tuyến tụy."},
+                    {"text": "Pepsin", "isCorrect": true, "rationale": "Pepsin là enzyme do dạ dày tiết ra, hoạt động trong môi trường pH acid (tham khảo tài liệu trang 2)."},
+                    {"text": "Elastase", "isCorrect": false, "rationale": "Elastase do tụy tiết ra."},
+                    {"text": "Carboxypeptidase A", "isCorrect": false, "rationale": "Carboxypeptidase A do tụy tiết ra."}
+                ]
+            },
+            {
+                "questionNumber": 4,
+                "question": "Pepsin thủy phân liên kết peptid có nhóm amin ($\text{-NH-}$) của các acid amin có nhân thơm nào?",
+                "answerOptions": [
+                    {"text": "Lysin và Arginin", "isCorrect": false, "rationale": "Trypsin cắt liên kết của Lys/Arg."},
+                    {"text": "Alanin và Glycin", "isCorrect": false, "rationale": "Không phải nhóm mục tiêu chính của Pepsin."},
+                    {"text": "Phenylalanin, Tyrosin, Tryptophan", "isCorrect": true, "rationale": "Pepsin cắt liên kết peptid của acid amin có nhân thơm (tham khảo tài liệu trang 2)."},
+                    {"text": "Valin và Leucin", "isCorrect": false, "rationale": "Không phải nhóm mục tiêu chính của Pepsin."}
+                ]
+            },
+            {
+                "questionNumber": 5,
+                "question": "Trypsinogen được tiết ra từ tuyến nào của cơ thể?",
+                "answerOptions": [
+                    {"text": "Niêm mạc dạ dày", "isCorrect": false, "rationale": "Dạ dày tiết Pepsin."},
+                    {"text": "Gan", "isCorrect": false, "rationale": "Gan tiết mật."},
+                    {"text": "Tuyến tụy", "isCorrect": true, "rationale": "Trypsinogen là dạng tiền enzyme của Trypsin, được tuyến tụy tiết ra (tham khảo tài liệu trang 2)."},
+                    {"text": "Ruột non", "isCorrect": false, "rationale": "Ruột non tiết Enterokinase (chất hoạt hóa Trypsinogen)."}
+                ]
+            },
+            {
+                "questionNumber": 6,
+                "question": "Trypsin thủy phân liên kết peptid mà có nhóm carboxyl ($\text{-CO-}$) của các acid amin kiềm nào?",
+                "answerOptions": [
+                    {"text": "Methionin và Cystein", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Tyrosin và Tryptophan", "isCorrect": false, "rationale": "Pepsin cắt các acid amin này."},
+                    {"text": "Lysin và Arginin", "isCorrect": true, "rationale": "Trypsin cắt liên kết peptid của acid amin kiềm có nhóm $\text{-CO-}$ (tham khảo tài liệu trang 3)."},
+                    {"text": "Glutamat và Aspartat", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 7,
+                "question": "Loại enzyme tiêu hóa nào xúc tác thủy phân liên kết peptid cuối cùng ở đầu $\text{C}$-tận của chuỗi peptid?",
+                "answerOptions": [
+                    {"text": "Enterokinase", "isCorrect": false, "rationale": "Enterokinase là enzyme hoạt hóa Trypsinogen."},
+                    {"text": "Aminopeptidase", "isCorrect": false, "rationale": "Aminopeptidase cắt ở đầu $\text{N}$-tận."},
+                    {"text": "Carboxypeptidase", "isCorrect": true, "rationale": "Carboxypeptidase là exopeptidase cắt ở đầu $\text{C}$-tận (tham khảo tài liệu trang 3)."},
+                    {"text": "Chymotrypsin", "isCorrect": false, "rationale": "Chymotrypsin là endopeptidase."}
+                ]
+            },
+            {
+                "questionNumber": 8,
+                "question": "Loại enzyme tiêu hóa nào xúc tác thủy phân liên kết peptid cuối cùng ở đầu $\text{N}$-tận của chuỗi peptid?",
+                "answerOptions": [
+                    {"text": "Carboxypeptidase B", "isCorrect": false, "rationale": "Carboxypeptidase cắt ở đầu $\text{C}$-tận."},
+                    {"text": "Aminopeptidase", "isCorrect": true, "rationale": "Aminopeptidase là exopeptidase cắt ở đầu $\text{N}$-tận (tham khảo tài liệu trang 3)."},
+                    {"text": "Pepsin", "isCorrect": false, "rationale": "Pepsin là endopeptidase."},
+                    {"text": "Trypsin", "isCorrect": false, "rationale": "Trypsin là endopeptidase."}
+                ]
+            },
+            {
+                "questionNumber": 9,
+                "question": "Các L-acid amin được vận chuyển qua thành ruột vào máu bằng cơ chế nào?",
+                "answerOptions": [
+                    {"text": "Khuếch tán đơn thuần", "isCorrect": false, "rationale": "Chỉ áp dụng cho một số chất ít quan trọng."},
+                    {"text": "Thẩm thấu", "isCorrect": false, "rationale": "Thẩm thấu là của dung môi."},
+                    {"text": "Vận chuyển tích cực (Active transport)", "isCorrect": true, "rationale": "Acid amin được vận chuyển tích cực qua màng tế bào ruột (tham khảo tài liệu trang 3)."},
+                    {"text": "Khuếch tán tăng cường", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 10,
+                "question": "Acid amin Tyrosin có thể bị enzyme vi khuẩn đường ruột phân hủy thành chất độc nào có nhân thơm?",
+                "answerOptions": [
+                    {"text": "Histamin", "isCorrect": false, "rationale": "Histamin từ Histidin."},
+                    {"text": "Skatol", "isCorrect": false, "rationale": "Skatol từ Tryptophan."},
+                    {"text": "Indol", "isCorrect": false, "rationale": "Indol từ Tryptophan."},
+                    {"text": "Phenol và Cresol", "isCorrect": true, "rationale": "Tyrosin bị phân hủy tạo Phenol và Cresol; Tryptophan tạo Indol và Skatol (tham khảo tài liệu trang 4)."}
+                ]
+            },
+            {
+                "questionNumber": 11,
+                "question": "Enzyme thủy phân protein có trong lysosom của tế bào được gọi là gì?",
+                "answerOptions": [
+                    {"text": "Transaminase", "isCorrect": false, "rationale": "Transaminase tham gia trao đổi amin."},
+                    {"text": "Lipase", "isCorrect": false, "rationale": "Lipase thủy phân lipid."},
+                    {"text": "Cathepsin", "isCorrect": true, "rationale": "Cathepsin là nhóm enzyme thủy phân protein trong lysosom (tham khảo tài liệu trang 4)."},
+                    {"text": "Amylase", "isCorrect": false, "rationale": "Amylase thủy phân tinh bột."}
+                ]
+            },
+            {
+                "questionNumber": 12,
+                "question": "Thoái hóa acid amin chủ yếu xảy ra ở cơ quan nào của động vật có xương sống?",
+                "answerOptions": [
+                    {"text": "Não", "isCorrect": false, "rationale": "Não ít thoái hóa acid amin."},
+                    {"text": "Cơ", "isCorrect": false, "rationale": "Cơ chủ yếu thoái hóa acid amin mạch nhánh."},
+                    {"text": "Gan", "isCorrect": true, "rationale": "Gan là cơ quan chính thoái hóa acid amin, ngoại trừ acid amin mạch nhánh (Valin, Leucin, Isoleucin) (tham khảo tài liệu trang 5)."},
+                    {"text": "Thận", "isCorrect": false, "rationale": "Thận chủ yếu thải trừ chất cặn."}
+                ]
+            },
+            {
+                "questionNumber": 13,
+                "question": "Sản phẩm cuối cùng của thoái hóa nhóm amin ($\text{-NH}_2$) trong cơ thể là chất gì?",
+                "answerOptions": [
+                    {"text": "Amoniac ($\text{NH}_3$)", "isCorrect": false, "rationale": "Amoniac là chất độc, cần được chuyển thành chất an toàn hơn."},
+                    {"text": "Glutamin", "isCorrect": false, "rationale": "Glutamin là dạng vận chuyển $\text{NH}_3$ an toàn."},
+                    {"text": "Ure", "isCorrect": true, "rationale": "Ure là sản phẩm cuối cùng của thoái hóa acid amin, được thải trừ qua nước tiểu (tham khảo tài liệu trang 5)."},
+                    {"text": "Acid uric", "isCorrect": false, "rationale": "Acid uric là sản phẩm thoái hóa purin."}
+                ]
+            },
+            {
+                "questionNumber": 14,
+                "question": "Quá trình thoái hóa nhóm amin để tạo thành Ure phải trải qua mấy quá trình chính?",
+                "answerOptions": [
+                    {"text": "2 quá trình", "isCorrect": false, "rationale": "Thiếu quá trình."},
+                    {"text": "3 quá trình", "isCorrect": true, "rationale": "Bao gồm: Trao đổi amin, Khử amin, và Tổng hợp Ure (tham khảo tài liệu trang 5)."},
+                    {"text": "4 quá trình", "isCorrect": false, "rationale": "Thừa quá trình."},
+                    {"text": "1 quá trình", "isCorrect": false, "rationale": "Thiếu quá trình."}
+                ]
+            },
+            {
+                "questionNumber": 15,
+                "question": "Enzyme xúc tác phản ứng trao đổi amin được gọi là gì?",
+                "answerOptions": [
+                    {"text": "Decarboxylase", "isCorrect": false, "rationale": "Khử carboxyl."},
+                    {"text": "Aminoacid oxidase", "isCorrect": false, "rationale": "Khử amin oxy hóa."},
+                    {"text": "Transaminase (Aminotransferase)", "isCorrect": true, "rationale": "Transaminase xúc tác chuyển nhóm $\text{-NH}_2$ của acid amin sang acid cetonic (tham khảo tài liệu trang 6)."},
+                    {"text": "Hydrolase", "isCorrect": false, "rationale": "Thủy phân."}
+                ]
+            },
+            {
+                "questionNumber": 16,
+                "question": "Chất nhận nhóm $\alpha$-amin phổ biến nhất trong phản ứng trao đổi amin là gì?",
+                "answerOptions": [
+                    {"text": "Pyruvat", "isCorrect": false, "rationale": "Pyruvat nhận nhóm amin tạo Alanin."},
+                    {"text": "Oxaloacetat", "isCorrect": false, "rationale": "Oxaloacetat nhận nhóm amin tạo Aspartat."},
+                    {"text": "$\alpha$-cetoglutarat", "isCorrect": true, "rationale": " $\alpha$-cetoglutarat là chất nhận nhóm amin phổ biến nhất, tạo thành Glutamat (tham khảo tài liệu trang 6)."},
+                    {"text": "Acetyl-CoA", "isCorrect": false, "rationale": "Acetyl-CoA không tham gia trực tiếp phản ứng trao đổi amin."}
+                ]
+            },
+            {
+                "questionNumber": 17,
+                "question": "Coenzym của enzyme Transaminase là gì?",
+                "answerOptions": [
+                    {"text": "Biotin", "isCorrect": false, "rationale": "Coenzym của Carboxylase."},
+                    {"text": "Thiamin Pyrophosphat (TPP)", "isCorrect": false, "rationale": "Coenzym của Decarboxylase oxy hóa."},
+                    {"text": "Pyridoxal phosphat (PLP/Vitamin $\text{B}_6$)", "isCorrect": true, "rationale": "PLP là coenzym không thể thiếu của tất cả các enzyme Transaminase (tham khảo tài liệu trang 6)."},
+                    {"text": "Tetrahydrofolat", "isCorrect": false, "rationale": "Coenzym vận chuyển nhóm 1 carbon."}
+                ]
+            },
+            {
+                "questionNumber": 18,
+                "question": "Hai enzyme Transaminase quan trọng trong chẩn đoán lâm sàng là gì?",
+                "answerOptions": [
+                    {"text": "LDH và CK", "isCorrect": false, "rationale": "Enzyme cơ và tim."},
+                    {"text": "GOT (AST) và GPT (ALT)", "isCorrect": true, "rationale": "Hai enzyme này phản ánh chức năng gan và cơ tim (tham khảo tài liệu trang 7)."},
+                    {"text": "Amylase và Lipase", "isCorrect": false, "rationale": "Enzyme tụy."},
+                    {"text": "Alkaline Phosphatase và $\text{GGT}$", "isCorrect": false, "rationale": "Enzyme đường mật."}
+                ]
+            },
+            {
+                "questionNumber": 19,
+                "question": "Phản ứng do enzyme **ALT (GPT)** xúc tác chuyển nhóm amin giữa cặp acid amin/acid cetonic nào?",
+                "answerOptions": [
+                    {"text": "Aspartat/Oxaloacetat", "isCorrect": false, "rationale": "AST xúc tác."},
+                    {"text": "Glutamat/ $\alpha$-cetoglutarat", "isCorrect": false, "rationale": "Phổ biến, nhưng không phải đặc trưng cho ALT."},
+                    {"text": "Alanin/Pyruvat", "isCorrect": true, "rationale": "ALT xúc tác phản ứng chuyển nhóm amin giữa Alanin và Pyruvat, tạo ra Glutamat và $\alpha$-cetoglutarat (tham khảo tài liệu trang 7)."},
+                    {"text": "Leucin/$\alpha$-cetoisocaproat", "isCorrect": false, "rationale": "Tham gia thoái hóa acid amin mạch nhánh."}
+                ]
+            },
+            {
+                "questionNumber": 20,
+                "question": "Enzyme **AST (GOT)** khư trú ở đâu trong tế bào?",
+                "answerOptions": [
+                    {"text": "Chỉ ở Bào tương (Cytosol)", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Chỉ ở Lyzosom", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Cả Ty thể và Bào tương (Cytosol)", "isCorrect": true, "rationale": "AST có mặt ở cả hai vị trí, trong khi ALT chủ yếu ở bào tương (tham khảo tài liệu trang 7)."},
+                    {"text": "Chỉ ở Mạng lưới nội chất", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 21,
+                "question": "Phản ứng khử amin oxy hóa của acid amin được xúc tác bởi enzyme nào?",
+                "answerOptions": [
+                    {"text": "Transaminase", "isCorrect": false, "rationale": "Xúc tác trao đổi amin."},
+                    {"text": "Aminoacid oxidase", "isCorrect": true, "rationale": "Aminoacid oxidase xúc tác quá trình tách nhóm amin tạo $\text{NH}_3$ và acid $\alpha$-cetonic (tham khảo tài liệu trang 8)."},
+                    {"text": "Arginase", "isCorrect": false, "rationale": "Xúc tác bước cuối chu trình Ure."},
+                    {"text": "Glutaminase", "isCorrect": false, "rationale": "Thủy phân Glutamin."}
+                ]
+            },
+            {
+                "questionNumber": 22,
+                "question": "Coenzym của Aminoacid oxidase là gì?",
+                "answerOptions": [
+                    {"text": "$\text{NAD}^+$", "isCorrect": false, "rationale": "Coenzym của GLDH, Glyceraldehyde-3-P Dehydrogenase..."},
+                    {"text": "$\text{PLP}$", "isCorrect": false, "rationale": "Coenzym của Transaminase."},
+                    {"text": "$\text{FMN}$ hoặc $\text{FAD}$", "isCorrect": true, "rationale": "Aminoacid oxidase là Flavoprotein, sử dụng $\text{FMN}$ hoặc $\text{FAD}$ làm coenzym (tham khảo tài liệu trang 8)."},
+                    {"text": "Biotin", "isCorrect": false, "rationale": "Coenzym của Carboxylase."}
+                ]
+            },
+            {
+                "questionNumber": 23,
+                "question": "Chất độc Hydrogen Peroxide ($\text{H}_2\text{O}_2$) tạo thành trong quá trình khử amin oxy hóa được enzyme nào phân hủy thành nước và oxy?",
+                "answerOptions": [
+                    {"text": "Superoxid dismutase", "isCorrect": false, "rationale": "Phân hủy gốc superoxid."},
+                    {"text": "Peroxidase", "isCorrect": false, "rationale": "Dùng chất khử khác."},
+                    {"text": "Catalase", "isCorrect": true, "rationale": "Catalase (một enzyme chứa Fe) phân hủy $\text{H}_2\text{O}_2$ thành $\text{H}_2\text{O}$ và $\text{O}_2$ để loại bỏ độc tính (tham khảo tài liệu trang 8)."},
+                    {"text": "Glutathion reductase", "isCorrect": false, "rationale": "Tái tạo Glutathion khử."}
+                ]
+            },
+            {
+                "questionNumber": 24,
+                "question": "Acid amin duy nhất được khử amin oxy hóa một cách nhanh chóng là gì?",
+                "answerOptions": [
+                    {"text": "Alanin", "isCorrect": false, "rationale": "Alanin chủ yếu qua trao đổi amin."},
+                    {"text": "Aspartat", "isCorrect": false, "rationale": "Aspartat chủ yếu qua trao đổi amin."},
+                    {"text": "Glutamat", "isCorrect": true, "rationale": "Glutamat là acid amin trung tâm và là acid amin duy nhất được khử amin oxy hóa nhanh chóng (tham khảo tài liệu trang 9)."},
+                    {"text": "Glycin", "isCorrect": false, "rationale": "Glycin thoái hóa chậm."}
+                ]
+            },
+            {
+                "questionNumber": 25,
+                "question": "Enzyme khử amin oxy hóa của Glutamat là gì?",
+                "answerOptions": [
+                    {"text": "Glutamin synthetase", "isCorrect": false, "rationale": "Tổng hợp Glutamin."},
+                    {"text": "Glutaminase", "isCorrect": false, "rationale": "Thủy phân Glutamin."},
+                    {"text": "Glutamat dehydrogenase (GLDH)", "isCorrect": true, "rationale": "GLDH xúc tác khử amin oxy hóa thuận nghịch của Glutamat (tham khảo tài liệu trang 9)."},
+                    {"text": "Glutamat carboxylase", "isCorrect": false, "rationale": "Tạo $\text{GABA}$."}
+                ]
+            },
+            {
+                "questionNumber": 26,
+                "question": "Coenzym của Glutamat dehydrogenase (GLDH) là gì?",
+                "answerOptions": [
+                    {"text": "$\text{FMN}$", "isCorrect": false, "rationale": "Coenzym của Aminoacid oxidase."},
+                    {"text": "$\text{PLP}$", "isCorrect": false, "rationale": "Coenzym của Transaminase."},
+                    {"text": "$\text{NAD}^+$ hoặc $\text{NADP}^+$", "isCorrect": true, "rationale": "GLDH có thể sử dụng cả hai loại coenzym này (tham khảo tài liệu trang 9)."},
+                    {"text": "$\text{CoASH}$", "isCorrect": false, "rationale": "Coenzym A."}
+                ]
+            },
+            {
+                "questionNumber": 27,
+                "question": "Amoniac ($\text{NH}_3$) được tạo ra ở các mô được vận chuyển về gan chủ yếu dưới dạng hợp chất nào?",
+                "answerOptions": [
+                    {"text": "Ure", "isCorrect": false, "rationale": "Ure là dạng thải trừ cuối cùng."},
+                    {"text": "Alanin", "isCorrect": false, "rationale": "Alanin vận chuyển $\text{NH}_3$ từ cơ về gan (chu trình Alanin-Glucose)."},
+                    {"text": "Glutamin", "isCorrect": true, "rationale": "Glutamin là dạng vận chuyển $\text{NH}_3$ an toàn và phổ biến nhất từ mô về gan (tham khảo tài liệu trang 11)."},
+                    {"text": "Acid $\alpha$-cetonic", "isCorrect": false, "rationale": "Đây là dạng chất nhận nhóm amin."}
+                ]
+            },
+            {
+                "questionNumber": 28,
+                "question": "Enzyme xúc tác tổng hợp Glutamin ở mô là gì?",
+                "answerOptions": [
+                    {"text": "Glutaminase", "isCorrect": false, "rationale": "Thủy phân Glutamin."},
+                    {"text": "Alanin transaminase", "isCorrect": false, "rationale": "Tổng hợp Alanin."},
+                    {"text": "Glutamin synthetase", "isCorrect": true, "rationale": "Glutamin synthetase xúc tác Glutamat + $\text{NH}_3$ + $\text{ATP}$ $\to$ Glutamin (tham khảo tài liệu trang 11)."},
+                    {"text": "Glutamat dehydrogenase", "isCorrect": false, "rationale": "Tạo Glutamat từ $\alpha$-cetoglutarat và $\text{NH}_3$."}
+                ]
+            },
+            {
+                "questionNumber": 29,
+                "question": "Ở tế bào ống thận, Glutamin bị thủy phân để tạo ra $\text{NH}_3$ dưới tác dụng của enzyme nào?",
+                "answerOptions": [
+                    {"text": "Glutamin synthetase", "isCorrect": false, "rationale": "Tổng hợp Glutamin."},
+                    {"text": "Glutaminase", "isCorrect": true, "rationale": "Glutaminase thủy phân Glutamin $\to$ Glutamat và $\text{NH}_3$. $\text{NH}_3$ này giúp điều chỉnh $\text{pH}$ máu (tham khảo tài liệu trang 11)."},
+                    {"text": "Arginase", "isCorrect": false, "rationale": "Thủy phân Arginin."},
+                    {"text": "Carbamoylphosphat synthetase I", "isCorrect": false, "rationale": "Tổng hợp Carbamoylphosphat."}
+                ]
+            },
+            {
+                "questionNumber": 30,
+                "question": "Ở não, con đường chủ yếu để loại bỏ $\text{NH}_3$ tránh nhiễm độc là gì?",
+                "answerOptions": [
+                    {"text": "Khử amin oxy hóa Glutamat", "isCorrect": false, "rationale": "Phản ứng này tạo ra $\text{NH}_3$."},
+                    {"text": "Chu trình Ure", "isCorrect": false, "rationale": "Chu trình Ure chỉ xảy ra ở gan."},
+                    {"text": "Tổng hợp Glutamin", "isCorrect": true, "rationale": "Não loại bỏ $\text{NH}_3$ bằng cách tổng hợp Glutamin (phản ứng của Glutamin synthetase) để vận chuyển về gan (tham khảo tài liệu trang 11)."},
+                    {"text": "Tổng hợp Alanin", "isCorrect": false, "rationale": "Chủ yếu ở cơ."}
+                ]
+            },
+            {
+                "questionNumber": 31,
+                "question": "Nguyên liệu Nitơ thứ hai (ngoài $\text{NH}_3$) để tổng hợp một phân tử Ure được cung cấp bởi acid amin nào?",
+                "answerOptions": [
+                    {"text": "Glutamat", "isCorrect": false, "rationale": "Glutamat là tiền chất của $\text{NH}_3$."},
+                    {"text": "Alanin", "isCorrect": false, "rationale": "Alanin vận chuyển $\text{NH}_3$."},
+                    {"text": "Aspartat", "isCorrect": true, "rationale": "Một nguyên tử Nitơ của Ure đến từ $\text{NH}_3$ và một nguyên tử Nitơ khác đến từ Aspartat (tham khảo tài liệu trang 13)."},
+                    {"text": "Glycin", "isCorrect": false, "rationale": "Glycin tham gia tổng hợp porphyrin."}
+                ]
+            },
+            {
+                "questionNumber": 32,
+                "question": "Quá trình tổng hợp Ure cần sự tham gia của mấy phân tử ATP?",
+                "answerOptions": [
+                    {"text": "1 phân tử ATP", "isCorrect": false, "rationale": "Thiếu năng lượng."},
+                    {"text": "2 phân tử ATP", "isCorrect": false, "rationale": "Thiếu năng lượng."},
+                    {"text": "3 phân tử ATP (tiêu thụ 4 liên kết năng lượng cao)", "isCorrect": true, "rationale": "Bước 1 (CPS I) tiêu thụ 2 ATP, bước 3 (Argininosuccinat synthetase) tiêu thụ 1 ATP thành AMP (tương đương 2 liên kết ATP) (tham khảo tài liệu trang 13)."},
+                    {"text": "4 phân tử ATP", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 33,
+                "question": "Kể tên 3 acid amin tham gia chu trình Ure nhưng không có trong cấu tạo protein.",
+                "answerOptions": [
+                    {"text": "Alanin, Glutamin, Glycin", "isCorrect": false, "rationale": "Các acid amin này có trong protein."},
+                    {"text": "Ornithin, Citrulin, Argininosuccinat", "isCorrect": true, "rationale": "Đây là các acid amin trung gian của chu trình Ure và không tham gia cấu tạo protein (tham khảo tài liệu trang 14)."},
+                    {"text": "Lysin, Arginin, Histidin", "isCorrect": false, "rationale": "Các acid amin này có trong protein."},
+                    {"text": "Aspartat, Glutamat, Arginin", "isCorrect": false, "rationale": "Các acid amin này có trong protein."}
+                ]
+            },
+            {
+                "questionNumber": 34,
+                "question": "Carbamoylphosphat được tổng hợp ở đâu trong tế bào gan?",
+                "answerOptions": [
+                    {"text": "Bào tương (Cytosol)", "isCorrect": false, "rationale": "Phản ứng này xảy ra ở Ty thể."},
+                    {"text": "Mạng lưới nội chất", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Ty thể (Mitochondria)", "isCorrect": true, "rationale": "Phản ứng Carbamoylphosphat synthetase I xảy ra trong ty thể (tham khảo tài liệu trang 14)."},
+                    {"text": "Lysosom", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 35,
+                "question": "Enzyme xúc tác tổng hợp Carbamoylphosphat là gì?",
+                "answerOptions": [
+                    {"text": "Carbamoylphosphat synthetase II (CPS II)", "isCorrect": false, "rationale": "CPS II ở bào tương, tổng hợp pyrimidin."},
+                    {"text": "Argininosuccinat synthetase", "isCorrect": false, "rationale": "Xúc tác bước 3."},
+                    {"text": "Carbamoylphosphat synthetase I (CPS I)", "isCorrect": true, "rationale": "CPS I là enzyme ty thể, xúc tác tổng hợp Carbamoylphosphat, là bước kiểm soát tốc độ của chu trình Ure (tham khảo tài liệu trang 14)."},
+                    {"text": "Arginase", "isCorrect": false, "rationale": "Xúc tác bước cuối."}
+                ]
+            },
+            {
+                "questionNumber": 36,
+                "question": "Acid amin nào là chất mồi trong chu trình Ure và nhận nhóm Carbamoyl để tạo Citrulin?",
+                "answerOptions": [
+                    {"text": "Arginin", "isCorrect": false, "rationale": "Arginin tạo Ure."},
+                    {"text": "Aspartat", "isCorrect": false, "rationale": "Aspartat cung cấp Nitơ thứ hai."},
+                    {"text": "Ornithin", "isCorrect": true, "rationale": "Ornithin kết hợp với Carbamoylphosphat tạo Citrulin, là chất mồi tái tạo (tham khảo tài liệu trang 15)."},
+                    {"text": "Citrulin", "isCorrect": false, "rationale": "Citrulin là sản phẩm của bước 2."}
+                ]
+            },
+            {
+                "questionNumber": 37,
+                "question": "Enzyme nào xúc tác phản ứng thủy phân Arginin thành Ure và Ornithin?",
+                "answerOptions": [
+                    {"text": "Argininosuccinat lyase", "isCorrect": false, "rationale": "Thủy phân Argininosuccinat."},
+                    {"text": "Argininosuccinat synthetase", "isCorrect": false, "rationale": "Tổng hợp Argininosuccinat."},
+                    {"text": "Carbamoylphosphat synthetase I", "isCorrect": false, "rationale": "Bước 1."},
+                    {"text": "Arginase", "isCorrect": true, "rationale": "Arginase xúc tác bước cuối cùng, tạo ra Ure và Ornithin, tái tạo Ornithin cho chu trình (tham khảo tài liệu trang 17)."}
+                ]
+            },
+            {
+                "questionNumber": 38,
+                "question": "Ure được tổng hợp chủ yếu ở cơ quan nào rồi vào máu tới thận?",
+                "answerOptions": [
+                    {"text": "Cơ", "isCorrect": false, "rationale": "Cơ không có đủ enzyme chu trình Ure."},
+                    {"text": "Não", "isCorrect": false, "rationale": "Não không có đủ enzyme chu trình Ure."},
+                    {"text": "Gan", "isCorrect": true, "rationale": "Gan là cơ quan duy nhất có đầy đủ các enzyme của chu trình Ure (tham khảo tài liệu trang 17)."},
+                    {"text": "Ruột non", "isCorrect": false, "rationale": "Ruột non không phải nơi tổng hợp Ure chính."}
+                ]
+            },
+            {
+                "questionNumber": 39,
+                "question": "Sản phẩm của quá trình khử carboxyl nhóm Carboxyl của acid amin là gì?",
+                "answerOptions": [
+                    {"text": "Ure", "isCorrect": false, "rationale": "Sản phẩm của chu trình Ure."},
+                    {"text": "Acid $\alpha$-cetonic", "isCorrect": false, "rationale": "Sản phẩm của khử amin."},
+                    {"text": "Amin sinh học (Biogenic amines)", "isCorrect": true, "rationale": "Khử carboxyl $\text{-COOH}$ tạo ra amin sinh học như Histamin, $\text{GABA}$, Serotonin... (tham khảo tài liệu trang 20)."},
+                    {"text": "Acid béo", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 40,
+                "question": "Coenzym của enzyme Decarboxylase xúc tác phản ứng khử carboxyl là gì?",
+                "answerOptions": [
+                    {"text": "$\text{FAD}$", "isCorrect": false, "rationale": "Coenzym của Aminoacid oxidase."},
+                    {"text": "$\text{NAD}^+$", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Pyridoxal phosphat (PLP/Vitamin $\text{B}_6$)", "isCorrect": true, "rationale": "PLP là coenzym của cả Transaminase và Decarboxylase (tham khảo tài liệu trang 20)."},
+                    {"text": "Biotin", "isCorrect": false, "rationale": "Coenzym của Carboxylase."}
+                ]
+            },
+            {
+                "questionNumber": 41,
+                "question": "Histidin bị khử carboxyl tạo thành amin nào có tác dụng co cơ trơn và giãn mạch?",
+                "answerOptions": [
+                    {"text": "Serotonin", "isCorrect": false, "rationale": "Từ Tryptophan."},
+                    {"text": "Dopamin", "isCorrect": false, "rationale": "Từ Tyrosin."},
+                    {"text": "Histamin", "isCorrect": true, "rationale": "Histidin $\to$ Histamin, có vai trò là chất gây dị ứng và giãn mạch (tham khảo tài liệu trang 21)."},
+                    {"text": "Tryptamin", "isCorrect": false, "rationale": "Từ Tryptophan."}
+                ]
+            },
+            {
+                "questionNumber": 42,
+                "question": "Acid Glutamic bị khử carboxyl tạo thành amin nào là chất dẫn truyền thần kinh ức chế?",
+                "answerOptions": [
+                    {"text": "Epinephrin", "isCorrect": false, "rationale": "Từ Tyrosin."},
+                    {"text": "Histamin", "isCorrect": false, "rationale": "Từ Histidin."},
+                    {"text": "$\text{GABA}$ (Acid $\gamma$-aminobutyric)", "isCorrect": true, "rationale": "Glutamat $\to$ $\text{GABA}$, là chất dẫn truyền thần kinh ức chế chính trong $\text{CNS}$ (tham khảo tài liệu trang 21)."},
+                    {"text": "Serotonin", "isCorrect": false, "rationale": "Từ Tryptophan."}
+                ]
+            },
+            {
+                "questionNumber": 43,
+                "question": "Acid amin nào là **sinh ceton thuần túy** (purely ketogenic), không thể tạo Glucose?",
+                "answerOptions": [
+                    {"text": "Alanin", "isCorrect": false, "rationale": "Sinh đường."},
+                    {"text": "Phenylalanin", "isCorrect": false, "rationale": "Vừa sinh đường vừa sinh ceton."},
+                    {"text": "Methionin", "isCorrect": false, "rationale": "Sinh đường."},
+                    {"text": "Leucin và Lysin", "isCorrect": true, "rationale": "Chỉ có Leucin và Lysin là sinh ceton thuần túy, thoái hóa thành Acetyl-CoA và Acetoacetat (tham khảo tài liệu trang 24-25)."}
+                ]
+            },
+            {
+                "questionNumber": 44,
+                "question": "Acid amin nào sau đây thuộc nhóm **vừa sinh đường vừa sinh ceton**?",
+                "answerOptions": [
+                    {"text": "Valin", "isCorrect": false, "rationale": "Sinh đường thuần túy."},
+                    {"text": "Tryptophan", "isCorrect": true, "rationale": "Tryptophan thoái hóa thành $\text{Pyruvat}$ và $\text{Acetyl-CoA}$ (vừa sinh đường vừa sinh ceton), cùng nhóm với $\text{Phe}$, $\text{Tyr}$, $\text{Ile}$, $\text{Thr}$ (tham khảo tài liệu bảng trang 25)."},
+                    {"text": "Prolin", "isCorrect": false, "rationale": "Sinh đường thuần túy."},
+                    {"text": "Leucin", "isCorrect": false, "rationale": "Sinh ceton thuần túy."}
+                ]
+            },
+            {
+                "questionNumber": 45,
+                "question": "Hai acid amin thoái hóa tạo ra chất trung gian **Oxaloacetat** (tiền chất Gluconeogenesis) là gì?",
+                "answerOptions": [
+                    {"text": "Leucin và Lysin", "isCorrect": false, "rationale": "Tạo $\text{Acetyl-CoA}$ và $\text{Acetoacetat}$."},
+                    {"text": "Glycin và Serin", "isCorrect": false, "rationale": "Tạo $\text{Pyruvat}$."},
+                    {"text": "Valin và Methionin", "isCorrect": false, "rationale": "Tạo $\text{Succinyl-CoA}$."},
+                    {"text": "Aspartat và Asparagin", "isCorrect": true, "rationale": "Hai acid amin này thoái hóa tạo $\text{Oxaloacetat}$ (tham khảo tài liệu bảng trang 25)."}
+                ]
+            },
+            {
+                "questionNumber": 46,
+                "question": "Acid amin nào cùng với **Succinyl-CoA** là nguyên liệu để tổng hợp Porphyrin (Heme)?",
+                "answerOptions": [
+                    {"text": "Alanin", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Glutamat", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Glycin", "isCorrect": true, "rationale": "Glycin và $\text{Succinyl-CoA}$ là nguyên liệu tổng hợp porphyrin (tham khảo tài liệu trang 25)."},
+                    {"text": "Histidin", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 47,
+                "question": "Kể tên 3 acid amin tham gia tổng hợp Purin (thành phần $\text{DNA/RNA}$)?",
+                "answerOptions": [
+                    {"text": "Serin, Threonin, Valin", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Aspartat, Glutamin, Glycin", "isCorrect": true, "rationale": "Các acid amin này cung cấp các nguyên tử Carbon và Nitơ cho cấu trúc vòng Purin (tham khảo tài liệu trang 25)."},
+                    {"text": "Prolin, Hydroxyprolin, Cystein", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Phenylalanin, Tyrosin, Tryptophan", "isCorrect": false, "rationale": "Đây là acid amin có nhân thơm."}
+                ]
+            },
+            {
+                "questionNumber": 48,
+                "question": "Acid amin nào là tiền chất để tổng hợp Acid Nicotinic (dẫn xuất tham gia cấu tạo $\text{NAD}^+$ và $\text{NADP}^+$)?",
+                "answerOptions": [
+                    {"text": "Methionin", "isCorrect": false, "rationale": "Cho nhóm methyl."},
+                    {"text": "Lysin", "isCorrect": false, "rationale": "Sinh ceton thuần túy."},
+                    {"text": "Tryptophan", "isCorrect": true, "rationale": "Tryptophan có thể tổng hợp được acid nicotinic (Vitamin $\text{B}_3$) (tham khảo tài liệu trang 25)."},
+                    {"text": "Arginin", "isCorrect": false, "rationale": "Tham gia chu trình Ure."}
+                ]
+            },
+            {
+                "questionNumber": 49,
+                "question": "Ba acid amin nào tham gia tổng hợp **Creatinphosphat** (dạng dự trữ năng lượng cao trong cơ)?",
+                "answerOptions": [
+                    {"text": "Tyrosin, Tryptophan, Phenylalanin", "isCorrect": false, "rationale": "Acid amin nhân thơm."},
+                    {"text": "Alanin, Serin, Glycin", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Arginin, Glycin, và Methionin (dưới dạng $\text{SAM}$)", "isCorrect": true, "rationale": "Ba acid amin này cung cấp các nhóm chức cần thiết để tổng hợp Creatin (tham khảo tài liệu trang 26)."},
+                    {"text": "Cystein, Serin, Threonin", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 50,
+                "question": "Alanin được tổng hợp qua phản ứng trao đổi amin giữa $\text{Glutamat}$ và $\text{Pyruvat}$ nhờ enzyme nào xúc tác?",
+                "answerOptions": [
+                    {"text": "Pyruvat kinase", "isCorrect": false, "rationale": "Xúc tác bước cuối Glycolysis."},
+                    {"text": "Glutamin synthetase", "isCorrect": false, "rationale": "Tổng hợp Glutamin."},
+                    {"text": "Alanin transaminase (ALT/GPT)", "isCorrect": true, "rationale": "Phản ứng chính của ALT là chuyển nhóm amin giữa Alanin và Pyruvat với sự tham gia của $\text{Glutamat}/\alpha$-cetoglutarat (tham khảo tài liệu trang 7)."},
+                    {"text": "Hexokinase", "isCorrect": false, "rationale": "Phosphoryl hóa Glucose."}
+                ]
+            }
+        ]
+    };
+
+    const totalQuestions = quizData.questions.length;
+    let userAnswers = new Array(totalQuestions).fill(null);
+
+    const quizFormEl = document.getElementById('quiz-form');
+    const resultsScreenEl = document.getElementById('results-screen');
+    const submitAreaEl = document.getElementById('submit-area');
+    const finalScoreEl = document.getElementById('final-score');
+    const questionCounterEl = document.getElementById('question-counter');
+
+    /**
+     * Hàm sanitizeMath: Sửa lỗi hiển thị ký tự LaTeX/hóa học/toán học
+     */
+    function sanitizeMath(text) {
+        let sanitized = text.replace(/\\\text{([^}]+)}/g, '$1');
+        sanitized = sanitized.replace(/\text{/g, ''); 
+        sanitized = sanitized.replace(/\{/g, ''); 
+        sanitized = sanitized.replace(/NH\_2/g, 'NH₂');
+        sanitized = sanitized.replace(/NH\_3/g, 'NH₃');
+        sanitized = sanitized.replace(/NH\_4\+/g, 'NH₄⁺');
+        sanitized = sanitized.replace(/CO\_2/g, 'CO₂');
+        sanitized = sanitized.replace(/H\_2O\_2/g, 'H₂O₂');
+        sanitized = sanitized.replace(/H\_2O/g, 'H₂O');
+        sanitized = sanitized.replace(/O\_2/g, 'O₂');
+        sanitized = sanitized.replace(/P\_i/g, 'Pᵢ');
+        sanitized = sanitized.replace(/NAD\+/g, 'NAD⁺');
+        sanitized = sanitized.replace(/NADP\+/g, 'NADP⁺');
+        sanitized = sanitized.replace(/PLP/g, 'PLP (Pyridoxal Phosphat)');
+        sanitized = sanitized.replace(/B\_6/g, 'B₆');
+        sanitized = sanitized.replace(/C\_/g, 'C-'); 
+        sanitized = sanitized.replace(/N\_/g, 'N-'); 
+        sanitized = sanitized.replace(/COO\-/g, 'COO⁻');
+        sanitized = sanitized.replace(/COOH/g, 'COOH');
+        sanitized = sanitized.replace(/CO-/g, 'CO-');
+        sanitized = sanitized.replace(/SAM/g, 'SAM (S-Adenosylmethionin)');
+        sanitized = sanitized.replace(/CNS/g, 'Hệ thần kinh trung ương (CNS)');
+        sanitized = sanitized.replace(/\\/g, '');
+        sanitized = sanitized.replace(/\$/g, '');
+        
+        return sanitized;
+    }
+
+    /**
+     * Khởi tạo giao diện bằng cách render tất cả câu hỏi
+     */
+    function renderQuiz() {
+        questionCounterEl.textContent = `✅ ĐÃ TẢI THÀNH CÔNG: ${totalQuestions} CÂU HỎI VỀ CHUYỂN HÓA ACID AMIN. Vui lòng kiểm tra.`;
+
+        quizData.questions.forEach((q, qIndex) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.id = `q-${qIndex}`;
+
+            // 1. Question Text
+            const questionTextEl = document.createElement('div');
+            questionTextEl.className = 'question-text';
+            questionTextEl.innerHTML = `${q.questionNumber}. ${sanitizeMath(q.question)}`;
+            block.appendChild(questionTextEl);
+
+            // 2. Options
+            q.answerOptions.forEach((option, oIndex) => {
+                const optionId = `q${qIndex}-o${oIndex}`;
+                
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `question-${qIndex}`;
+                input.id = optionId;
+                input.value = oIndex;
+                
+                // Sử dụng sự kiện 'change' trên input để đảm bảo hoạt động
+                input.onchange = (e) => selectOption(qIndex, oIndex, label);
+                
+                label.appendChild(input);
+                
+                const optionText = sanitizeMath(option.text);
+                label.appendChild(document.createTextNode(optionText));
+                
+                block.appendChild(label);
+            });
+
+            // 3. Rationale (Ban đầu ẩn)
+            const rationaleEl = document.createElement('div');
+            rationaleEl.className = 'rationale';
+            rationaleEl.id = `rationale-${qIndex}`;
+            
+            const correctOption = q.answerOptions.find(opt => opt.isCorrect);
+            rationaleEl.innerHTML = `<strong>💡 Giải thích:</strong> ${sanitizeMath(correctOption.rationale)}`;
+            block.appendChild(rationaleEl);
+
+            quizFormEl.appendChild(block);
+        });
+    }
+
+    /**
+     * Xử lý khi người dùng chọn một đáp án
+     */
+    function selectOption(qIndex, oIndex, selectedLabel) {
+        // Cập nhật mảng đáp án
+        userAnswers[qIndex] = oIndex;
+
+        // Cập nhật trạng thái "selected" trên UI
+        const questionBlock = document.getElementById(`q-${qIndex}`);
+        questionBlock.querySelectorAll('.option-label').forEach(label => {
+            label.classList.remove('selected');
+        });
+        selectedLabel.classList.add('selected');
+    }
+
+    /**
+     * Chấm điểm và hiển thị kết quả
+     */
+    function submitQuiz() {
+        let correctCount = 0;
+        
+        // 1. Duyệt qua từng câu hỏi để chấm điểm và hiển thị feedback
+        quizData.questions.forEach((q, qIndex) => {
+            const questionBlock = document.getElementById(`q-${qIndex}`);
+            const rationaleEl = document.getElementById(`rationale-${qIndex}`);
+            const optionLabels = questionBlock.querySelectorAll('.option-label');
+            const userChoiceIndex = userAnswers[qIndex];
+            
+            // Xóa trạng thái chọn (selected) cũ
+            questionBlock.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('selected');
+            });
+
+            // Ẩn radio button và vô hiệu hóa input
+            questionBlock.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.disabled = true;
+            });
+            
+            let isCorrect = false;
+
+            // Chấm điểm
+            if (userChoiceIndex !== null) {
+                const selectedOption = q.answerOptions[userChoiceIndex];
+                if (selectedOption && selectedOption.isCorrect) {
+                    correctCount++;
+                    isCorrect = true;
+                }
+            }
+
+            // Hiển thị feedback chi tiết và giải thích
+            q.answerOptions.forEach((option, oIndex) => {
+                const label = optionLabels[oIndex];
+
+                if (option.isCorrect) {
+                    label.classList.add('correct'); // Đánh dấu đáp án ĐÚNG (màu xanh lá)
+                } 
+                
+                // Nếu người dùng chọn OIndex và đáp án đó là SAI (hoặc người dùng không chọn đúng)
+                if (oIndex === userChoiceIndex && !option.isCorrect) {
+                    label.classList.add('incorrect-user-choice'); // Đánh dấu đáp án SAI của người dùng (màu đỏ)
+                }
+            });
+            
+            // Hiển thị giải thích
+            rationaleEl.style.display = 'block';
+        });
+
+        // 2. Tính điểm và hiển thị tổng kết
+        const score10Scale = ((correctCount / totalQuestions) * 10).toFixed(2);
+        
+        finalScoreEl.innerHTML = 
+            `<div class="score-box">
+                Số câu đúng: 
+                <span class="score-value">${correctCount} / ${totalQuestions}</span>
+            </div>
+            <div class="score-box score-box-green">
+                Điểm theo thang 10: 
+                <span class="score-value green">${score10Scale}</span>
+            </div>`;
+
+        // 3. Ẩn form và hiển thị kết quả
+        submitAreaEl.style.display = 'none';
+        resultsScreenEl.style.display = 'flex';
+        resultsScreenEl.style.flexDirection = 'column';
+
+        // 4. Cuộn lên đầu trang kết quả
+        resultsScreenEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Khởi động bài quiz
+    function initQuiz() {
+        renderQuiz();
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
